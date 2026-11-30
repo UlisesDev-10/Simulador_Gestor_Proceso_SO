@@ -2,8 +2,6 @@
 
 **Implementación en Rust · Documento Técnico y Demostración Funcional**
 
-> **Nota de formato para exportación a PDF:** Configurar la página en tamaño **Carta (`21.5 × 28 cm` / Letter)** y exportar todo el contenido en un único archivo `.pdf` antes de entregar (ej. `docs/entregable_final.pdf`).
-
 ---
 
 ## Portada
@@ -19,7 +17,7 @@
 | **Repositorio** | https://github.com/UlisesDev-10/Simulador_Gestor_Proceso_SO |
 | **Fecha de entrega** | 30 noviembre 2026 |
 
-*El presente documento constituye el entregable técnico y de demostración funcional del proyecto integrador para la materia de Sistemas Operativos. Incluye los objetivos, el diseño arquitectónico, los fragmentos comentados del código fuente real en Rust, el plan de evidencias funcionales, las conclusiones del equipo y las referencias consultadas.*
+*El presente documento constituye el entregable técnico y de demostración funcional del proyecto integrador para la materia de Sistemas Operativos. Incluye los objetivos, el diseño arquitectónico, los fragmentos comentados del código fuente real en Rust, las capturas de demostración funcional, las conclusiones del equipo y las referencias consultadas.*
 
 ---
 
@@ -31,7 +29,7 @@ Con el fin de trasladar estos conceptos teóricos a una implementación verifica
 
 El simulador sigue una arquitectura modular en tres capas (`core`, `ipc` y `ui`) con el núcleo y la comunicación desarrollados únicamente sobre la biblioteca estándar de Rust. Incorpora gestión completa del Bloque de Control de Proceso (PCB) con validación de transiciones de estado, un pool de recursos limitados (`1 CPU` y `4096 MB` de RAM) con cola de espera de memoria y verificación de estado seguro mediante el **Algoritmo del Banquero**, cuatro algoritmos de planificación seleccionables dinámicamente (**FCFS**, **SJF**, **Round Robin** con *quantum* configurable y **Por Prioridades**), comunicación mediante canales `mpsc` y sincronización con semáforos contadores demostrada en el problema clásico del **productor-consumidor**. Para su operación y demostración dispone tanto de una interfaz interactiva en terminal (CLI, binario por defecto en `src/main.rs`) como de una interfaz gráfica de escritorio nativa desarrollada con `eframe` / `egui` (`src/bin/gui.rs`), respaldadas por un registro cronológico de eventos (`ui::logger`) y una suite de 20 pruebas automatizadas.
 
-El documento se organiza como sigue: la **Sección 2** define el objetivo general y los objetivos específicos; la **Sección 3** describe la arquitectura, los diagramas del sistema y las decisiones de diseño; la **Sección 4** presenta los fragmentos clave del código fuente comentado por módulo; la **Sección 5** detalla los escenarios de demostración funcional con los espacios reservados para capturas; la **Sección 6** expone las conclusiones del equipo y el trabajo futuro; y la **Sección 7** reúne las referencias bibliográficas y técnicas.
+El documento se organiza como sigue: la **Sección 2** define el objetivo general y los objetivos específicos; la **Sección 3** describe la arquitectura, los diagramas del sistema y las decisiones de diseño; la **Sección 4** presenta los fragmentos clave del código fuente comentado por módulo; la **Sección 5** presenta la demostración funcional con capturas reales del simulador en ejecución; la **Sección 6** expone las conclusiones del equipo y el trabajo futuro; y la **Sección 7** reúne las referencias bibliográficas y técnicas.
 
 ---
 
@@ -760,7 +758,7 @@ La ejecución del ejemplo `cargo run --example productor_consumidor` lanza dos h
 
 ### 5.6 Validación automatizada (`cargo test`) y benchmark de planificación (`cargo bench`)
 
-Finalmente, se valida la integridad funcional del simulador ejecutando la suite de pruebas (`cargo test`), que verifica las transiciones del PCB, comandos CLI, canales `mpsc`, semáforos, productor-consumidor, conflictos de memoria, admisión en espera de RAM, Algoritmo del Banquero y los cuatro algoritmos de planificación sin errores (**Capturas 5.6a**). Asimismo, `cargo bench` (**Captura 5.6b**) compara el tiempo de encolado y despacho de `1 000` procesos en perfil optimizado (`--release`), obteniendo `136.6 µs` para **Round Robin**, `348.1 µs` para **FCFS**, `568.4 µs` para **Priority** y `657 µs` para **SJF** (diferencia consistente con el costo `O(1)` de extracción frontal frente a la búsqueda lineal `O(n)` en SJF y Priority).
+Finalmente, se valida la integridad funcional del simulador ejecutando la suite de pruebas (`cargo test`), que verifica las transiciones del PCB, comandos CLI, canales `mpsc`, semáforos, productor-consumidor, conflictos de memoria, admisión en espera de RAM, Algoritmo del Banquero y los cuatro algoritmos de planificación sin errores (**Captura 5.6a**). Asimismo, `cargo bench` (**Captura 5.6b**) compara el tiempo de encolado y despacho de `1 000` procesos en perfil optimizado (`--release`), obteniendo `136.6 µs` para **Round Robin**, `348.1 µs` para **FCFS**, `568.4 µs` para **Priority** y `657 µs` para **SJF** (diferencia consistente con el costo `O(1)` de extracción frontal frente a la búsqueda lineal `O(n)` en SJF y Priority).
 
 ![Captura 5.6a — Ejecución de pruebas unitarias y de integración con cargo test](../capturas/Log%20cronológico%20y%20pruebas%20automatizadas.png)
 
@@ -776,8 +774,8 @@ Finalmente, se valida la integridad funcional del simulador ejecutando la suite 
 
 ### Conclusiones individuales
 
-- **Alejo Rocher Ulises Alfredo:** `[COMPLETAR / AJUSTAR: redactar en tus propias palabras tu aprendizaje principal; sugerencia base:]` Implementar el núcleo del simulador y la integración de la interfaz gráfica nativa en Rust permitió comprobar de forma directa cómo interactúan la planificación de CPU, las colas de espera de memoria y las transiciones del PCB. El compilador de Rust y su verificación de propiedad obligaron a diseñar interfaces limpias entre `core`, `ipc` y `ui`, eliminando errores de memoria y condiciones de carrera antes de la ejecución.
-- **Ramirez Garcia Daniel:** `[COMPLETAR / AJUSTAR: redactar en sus propias palabras su aprendizaje principal; sugerencia base:]` Desarrollar y probar los algoritmos de planificación, el Algoritmo del Banquero y la sincronización mediante semáforos (`Mutex` + `Condvar`) en el caso productor-consumidor facilitó comprender por qué un sistema operativo necesita controlar tanto la exclusión mutua como la seguridad de las asignaciones para evitar bloqueos permanentes e inanición.
+- **Alejo Rocher Ulises Alfredo:** Implementar el núcleo del simulador y la integración de la interfaz gráfica nativa en Rust permitió comprobar de forma directa cómo interactúan la planificación de CPU, las colas de espera de memoria y las transiciones del PCB. El compilador de Rust y su verificación de propiedad obligaron a diseñar interfaces limpias entre `core`, `ipc` y `ui`, eliminando errores de memoria y condiciones de carrera antes de la ejecución.
+- **Ramirez Garcia Daniel:** Desarrollar y probar los algoritmos de planificación, el Algoritmo del Banquero y la sincronización mediante semáforos (`Mutex` + `Condvar`) en el caso productor-consumidor facilitó comprender por qué un sistema operativo necesita controlar tanto la exclusión mutua como la seguridad de las asignaciones para evitar bloqueos permanentes e inanición.
 
 ### Dificultades encontradas
 
