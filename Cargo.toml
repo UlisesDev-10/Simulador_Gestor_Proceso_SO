@@ -1,0 +1,13 @@
+[package]
+name = "simulador-gestor-procesos"
+version = "0.1.0"
+edition = "2024"
+default-run = "simulador-gestor-procesos"
+description = "Simulador de Gestor de Procesos para Sistemas Operativos en Rust"
+
+[dependencies]
+eframe = "0.31"
+
+[[bench]]
+name = "scheduler_bench"
+harness = false
